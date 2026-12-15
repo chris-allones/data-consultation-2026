@@ -1,0 +1,60 @@
+"region","type","n_heis"
+"01 - Ilocos Region","LUC",4
+"01 - Ilocos Region","Private HEI",84
+"01 - Ilocos Region","SUC",27
+"02 - Cagayan Valley","Private HEI",46
+"02 - Cagayan Valley","SUC",25
+"03 - Central Luzon","LUC",16
+"03 - Central Luzon","Private HEI",176
+"03 - Central Luzon","SUC",51
+"04 - CALABARZON","LUC",16
+"04 - CALABARZON","Private HEI",262
+"04 - CALABARZON","SUC",61
+"04 - CALABARZON","Special HEI",1
+"05 - Bicol Region","LUC",19
+"05 - Bicol Region","Private HEI",109
+"05 - Bicol Region","SUC",33
+"06 - Western Visayas","LUC",3
+"06 - Western Visayas","Other Gov't Sch.",1
+"06 - Western Visayas","Private HEI",50
+"06 - Western Visayas","SUC",44
+"07 - Central Visayas","LUC",11
+"07 - Central Visayas","Private HEI",107
+"07 - Central Visayas","SUC",21
+"08 - Eastern Visayas","LUC",3
+"08 - Eastern Visayas","Private HEI",50
+"08 - Eastern Visayas","SUC",37
+"09 - Zamboanga Peninsula","LUC",2
+"09 - Zamboanga Peninsula","Private HEI",58
+"09 - Zamboanga Peninsula","SUC",51
+"10 - Northern Mindanao","LUC",12
+"10 - Northern Mindanao","Private HEI",65
+"10 - Northern Mindanao","SUC",35
+"11 - Davao Region","LUC",7
+"11 - Davao Region","Private HEI",80
+"11 - Davao Region","SUC",15
+"12 - Soccsksargen","LUC",2
+"12 - Soccsksargen","Private HEI",102
+"12 - Soccsksargen","SUC",18
+"13 - NCR","LUC",11
+"13 - NCR","Private HEI",294
+"13 - NCR","SUC",16
+"13 - NCR","Special HEI",3
+"14 - CAR","Private HEI",35
+"14 - CAR","SUC",20
+"14 - CAR","Special HEI",1
+"15A - BARMM","CHED Supervised Inst.",2
+"15A - BARMM","Private HEI",16
+"15A - BARMM","SUC",12
+"15B - BARMM","CHED Supervised Inst.",5
+"15B - BARMM","Private HEI",56
+"15B - BARMM","SUC",6
+"16 - Caraga","LUC",1
+"16 - Caraga","Private HEI",39
+"16 - Caraga","SUC",15
+"17 - MIMAROPA","LUC",2
+"17 - MIMAROPA","Private HEI",39
+"17 - MIMAROPA","SUC",50
+"18 - Negros Island Region","LUC",3
+"18 - Negros Island Region","Private HEI",50
+"18 - Negros Island Region","SUC",29
