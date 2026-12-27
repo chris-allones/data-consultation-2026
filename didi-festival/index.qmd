@@ -479,3 +479,52 @@ DT::datatable(summary_boot_mediated_ci$bootstrapped_total_indirect_paths |> roun
 DT::datatable(summary_pls_mediated_ci$paths |> round(3))
 ```
 
+
+
+# PLS-SEM: FAFS as the mediator
+
+Using the combined data and the same measurement model, CI, HII, and PMFE predict FAFS, which in turn predicts EWB (direct paths from CI, HII, and PMFE to EWB are retained).
+
+```{r}
+structural_model_mediated_fafs <- relationships(
+  paths(from = c("CI", "HII", "PMFE"), to = "FAFS"),
+  paths(from = "FAFS", to = "EWB"),
+  paths(from = c("CI", "HII", "PMFE"), to = "EWB")
+)
+
+pls_model_mediated_fafs <- estimate_pls(
+  data = fct_dta,
+  measurement_model = measurement_model,
+  structural_model = structural_model_mediated_fafs,
+  missing = mean_replacement,
+  missing_value = NA
+)
+
+summary_pls_mediated_fafs <- summary(pls_model_mediated_fafs)
+
+## bootstrap for significance testing
+set.seed(4827)
+boot_pls_mediated_fafs <- bootstrap_model(
+  seminr_model = pls_model_mediated_fafs,
+  nboot = 5000,
+  cores = parallel::detectCores() - 1
+)
+
+summary_boot_mediated_fafs <- summary(boot_pls_mediated_fafs, alpha = 0.05)
+plot(boot_pls_mediated_fafs)
+```
+
+```{r}
+DT::datatable(summary_boot_mediated_fafs$bootstrapped_paths |> round(3))
+```
+
+```{r}
+## total indirect effects (mediation via FAFS)
+DT::datatable(summary_boot_mediated_fafs$bootstrapped_total_indirect_paths |> round(3))
+```
+
+```{r}
+## R-squared
+DT::datatable(summary_pls_mediated_fafs$paths |> round(3))
+```
+
