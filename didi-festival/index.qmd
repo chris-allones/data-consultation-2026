@@ -73,7 +73,6 @@ Occupational status differed significantly between the two groups. The Mid-Autum
 
 In contrast, although females constituted the majority of respondents in both the Mid-Autumn Festival (63%) and National Day Festival (69%) samples, the gender distribution did not differ significantly between the two groups. This suggests that both festival samples had comparable gender compositions.
 
-
 ```{r}
 ## descriptive
 fct_dta |>
@@ -252,8 +251,8 @@ efa_dta <- fct_dta |> dplyr::select(ci_1:ewb_10)
 parallel_analysis <- fa.parallel(efa_dta, n.iter = 100)
 ```
 
-- pmfe items are highly correlated with fa items.
-- 
+-   pmfe items are highly correlated with fa items.
+-   
 
 ```{r}
 efa_items_selected_dta <- efa_dta
@@ -433,246 +432,50 @@ DT::datatable(summary_boot_mediated$bootstrapped_paths |> round(3))
 DT::datatable(summary_pls_mediated$paths |> round(3))
 ```
 
-# PLS-SEM: separate Mid-Autumn Festival and National Day data
+# PLS-SEM: CI as the mediator
 
-The same measurement model (with Festival Atmosphere and Festival Satisfaction combined into a single FAFS composite) and two structural specifications (direct-only, and PMFE as mediator) are re-estimated separately within each festival subsample, to check whether the pattern of relationships holds across both festivals or differs by context.
-
-```{r}
-## split data by festival
-fct_dta_ma <- fct_dta |> filter(festival == "Mid-Autumn Festival")
-fct_dta_nd <- fct_dta |> filter(festival == "National day festival")
-
-nrow(fct_dta_ma)
-nrow(fct_dta_nd)
-```
+Using the combined data and the same measurement model, FAFS, HII, and PMFE predict CI, which in turn predicts EWB (direct paths from FAFS, HII, and PMFE to EWB are retained).
 
 ```{r}
-## re-use the same measurement model and structural specifications
-## defined for the combined-data PLS-SEM above
-```
+structural_model_mediated_ci <- relationships(
+  paths(from = c("FAFS", "HII", "PMFE"), to = "CI"),
+  paths(from = "CI", to = "EWB"),
+  paths(from = c("FAFS", "HII", "PMFE"), to = "EWB")
+)
 
-## Mid-Autumn Festival
-
-### Measurement model
-
-```{r}
-pls_model_ma <- estimate_pls(
-  data = fct_dta_ma,
+pls_model_mediated_ci <- estimate_pls(
+  data = fct_dta,
   measurement_model = measurement_model,
-  structural_model = structural_model,
+  structural_model = structural_model_mediated_ci,
   missing = mean_replacement,
   missing_value = NA
 )
 
-summary_pls_ma <- summary(pls_model_ma)
-```
+summary_pls_mediated_ci <- summary(pls_model_mediated_ci)
 
-#### Reliability tests
-
-```{r}
-## reliability and convergent validity
-summary_pls_ma$reliability
-```
-
-#### Validity tests
-
-```{r}
-## discriminant validity (Fornell-Larcker criterion)
-summary_pls_ma$validity$fl_criteria
-```
-
-#### Multicollinearity tests
-
-```{r}
-## collinearity (VIF)
-summary_pls_ma$vif_antecedents
-```
-
-### Structural model
-
-```{r}
-## direct paths only
-pls_model_direct_ma <- estimate_pls(
-  data = fct_dta_ma,
-  measurement_model = measurement_model,
-  structural_model = structural_model_direct,
-  missing = mean_replacement,
-  missing_value = NA
-)
-
-summary_pls_direct_ma <- summary(pls_model_direct_ma)
-```
-
-```{r}
-## PMFE as mediator
-pls_model_mediated_ma <- estimate_pls(
-  data = fct_dta_ma,
-  measurement_model = measurement_model,
-  structural_model = structural_model_mediated,
-  missing = mean_replacement,
-  missing_value = NA
-)
-
-summary_pls_mediated_ma <- summary(pls_model_mediated_ma)
-```
-
-#### Direct-effects model
-
-```{r}
 ## bootstrap for significance testing
 set.seed(4827)
-boot_pls_direct_ma <- bootstrap_model(
-  seminr_model = pls_model_direct_ma,
+boot_pls_mediated_ci <- bootstrap_model(
+  seminr_model = pls_model_mediated_ci,
   nboot = 5000,
   cores = parallel::detectCores() - 1
 )
 
-summary_boot_direct_ma <- summary(boot_pls_direct_ma, alpha = 0.05)
-plot(boot_pls_direct_ma)
+summary_boot_mediated_ci <- summary(boot_pls_mediated_ci, alpha = 0.05)
+plot(boot_pls_mediated_ci)
 ```
 
 ```{r}
-DT::datatable(summary_boot_direct_ma$bootstrapped_paths |> round(3))
+DT::datatable(summary_boot_mediated_ci$bootstrapped_paths |> round(3))
 ```
 
 ```{r}
-## R-squared
-DT::datatable(summary_pls_direct_ma$paths |> round(3))
-```
-
-#### Mediated model (PMFE as mediator)
-
-```{r}
-## bootstrap for significance testing
-set.seed(4827)
-boot_pls_mediated_ma <- bootstrap_model(
-  seminr_model = pls_model_mediated_ma,
-  nboot = 5000,
-  cores = parallel::detectCores() - 1
-)
-
-summary_boot_mediated_ma <- summary(boot_pls_mediated_ma, alpha = 0.05)
-plot(boot_pls_mediated_ma)
-```
-
-```{r}
-DT::datatable(summary_boot_mediated_ma$bootstrapped_paths |> round(3))
+## total indirect effects (mediation via CI)
+DT::datatable(summary_boot_mediated_ci$bootstrapped_total_indirect_paths |> round(3))
 ```
 
 ```{r}
 ## R-squared
-DT::datatable(summary_pls_mediated_ma$paths |> round(3))
+DT::datatable(summary_pls_mediated_ci$paths |> round(3))
 ```
 
-## National Day Festival
-
-### Measurement model
-
-```{r}
-pls_model_nd <- estimate_pls(
-  data = fct_dta_nd,
-  measurement_model = measurement_model,
-  structural_model = structural_model,
-  missing = mean_replacement,
-  missing_value = NA
-)
-
-summary_pls_nd <- summary(pls_model_nd)
-```
-
-#### Reliability tests
-
-```{r}
-## reliability and convergent validity
-summary_pls_nd$reliability
-```
-
-#### Validity tests
-
-```{r}
-## discriminant validity (Fornell-Larcker criterion)
-summary_pls_nd$validity$fl_criteria
-```
-
-#### Multicollinearity tests
-
-```{r}
-## collinearity (VIF)
-summary_pls_nd$vif_antecedents
-```
-
-### Structural model
-
-```{r}
-## direct paths only
-pls_model_direct_nd <- estimate_pls(
-  data = fct_dta_nd,
-  measurement_model = measurement_model,
-  structural_model = structural_model_direct,
-  missing = mean_replacement,
-  missing_value = NA
-)
-
-summary_pls_direct_nd <- summary(pls_model_direct_nd)
-```
-
-```{r}
-## PMFE as mediator
-pls_model_mediated_nd <- estimate_pls(
-  data = fct_dta_nd,
-  measurement_model = measurement_model,
-  structural_model = structural_model_mediated,
-  missing = mean_replacement,
-  missing_value = NA
-)
-
-summary_pls_mediated_nd <- summary(pls_model_mediated_nd)
-```
-
-#### Direct-effects model
-
-```{r}
-## bootstrap for significance testing
-set.seed(4827)
-boot_pls_direct_nd <- bootstrap_model(
-  seminr_model = pls_model_direct_nd,
-  nboot = 5000,
-  cores = parallel::detectCores() - 1
-)
-
-summary_boot_direct_nd <- summary(boot_pls_direct_nd, alpha = 0.05)
-plot(boot_pls_direct_nd)
-```
-
-```{r}
-DT::datatable(summary_boot_direct_nd$bootstrapped_paths |> round(3))
-```
-
-```{r}
-## R-squared
-DT::datatable(summary_pls_direct_nd$paths |> round(3))
-```
-
-#### Mediated model (PMFE as mediator)
-
-```{r}
-## bootstrap for significance testing
-set.seed(4827)
-boot_pls_mediated_nd <- bootstrap_model(
-  seminr_model = pls_model_mediated_nd,
-  nboot = 5000,
-  cores = parallel::detectCores() - 1
-)
-
-summary_boot_mediated_nd <- summary(boot_pls_mediated_nd, alpha = 0.05)
-plot(boot_pls_mediated_nd)
-```
-
-```{r}
-DT::datatable(summary_boot_mediated_nd$bootstrapped_paths |> round(3))
-```
-
-```{r}
-## R-squared
-DT::datatable(summary_pls_mediated_nd$paths |> round(3))
-```
