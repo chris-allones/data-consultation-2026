@@ -327,3 +327,104 @@ sem_ai_ms_dta <- ai_ms_dta |>
     )
   )) |>
   select(a1:ai_use4)
+
+
+## regression (use of ai)
+### sociodemo variables: age, sex, year level, employment status, working experience, weekly allowance, internet monthly budget, ai use freqency, ai_use1:ai_use4
+
+ai_ms_dta |> 
+  glimpse()
+
+# convert messy peso entries (e.g., "PHP 1,500", "3k", "1000-1500") to numbers
+parse_php <- function(x) {
+  sapply(x, function(s) {
+    if (is.na(s)) return(NA_real_)
+    s0 <- tolower(trimws(s))
+    if (s0 %in% c("-", "n/a", "na", "")) return(NA_real_)
+    # free-text entries handled manually
+    if (grepl("^0, i dont", s0)) return(0)
+    if (grepl("^300 for mobile data", s0)) return(450)
+    if (grepl("^7k weekly", s0)) return(7000)
+    if (grepl("^9 thousand", s0)) return(9000)
+    if (grepl("^classes every saturday", s0)) return(500)
+    if (grepl("^1k-1.5k", s0)) return(1250)
+    if (s0 == "6-7k") return(6500)
+    t <- gsub("(\\d),\\s*(\\d{3})", "\\1\\2", s0)
+    t <- gsub("(\\d)\\.00\\b", "\\1", t)
+    t <- gsub("(\\d)\\s*k\\b", "\\1000", t)
+    n <- as.numeric(regmatches(t, gregexpr("\\d+(\\.\\d+)?", t))[[1]])
+    if (!length(n)) return(NA_real_)
+    # ranges -> midpoint
+    if (grepl("\\d\\s*(-|to)\\s*\\D*\\d", t)) mean(n[1:2]) else n[1]
+  }, USE.NAMES = FALSE)
+}
+
+likert_map <- c(
+  "Strongly Disagree" = 1,
+  "Disagree" = 2,
+  "Neutral" = 3,
+  "Agree" = 4,
+  "Strongly Agree" = 5
+)
+
+ai_socio_reg_dta <- ai_ms_dta |>
+  filter(!is.na(age) | !is.na(sex)) |> # drop respondent with no data
+  transmute(
+    age,
+    sex = factor(sex, levels = c("Female", "Male")),
+    year_level = factor(year_level, ordered = FALSE),
+    employment_status = factor(employment_status),
+    working_experience = ifelse(
+      tolower(trimws(working_experience)) == "none",
+      0,
+      working_experience_numeric
+    ),
+    weekly_allowance = parse_php(weekly_allowance),
+    # likely monthly (not weekly) amounts (>= 10,000) treated as outliers
+    weekly_allowance = ifelse(weekly_allowance >= 10000, NA, weekly_allowance),
+    internet_monthly_budget = parse_php(internet_monthly_budget),
+    ai_use_freq = factor(
+      ai_use_freq,
+      levels = c("Rarely", "Sometimes", "Often", "Very often"),
+      ordered = TRUE
+    ),
+    across(ai_use1:ai_use4, ~ unname(likert_map[.x]))
+  ) |>
+  mutate(
+    # sum score of ai use (dependent variable)
+    ai_use_sum = rowSums(across(ai_use1:ai_use4)),
+    # binary: first year vs higher years
+    year_level_bin = factor(
+      ifelse(year_level == "First Year", "First Year", "Higher Years"),
+      levels = c("First Year", "Higher Years")
+    ),
+    # binary: full-time student vs other types of employment
+    employment_bin = factor(
+      ifelse(
+        employment_status == "Full-time graduate student",
+        "Full-time student",
+        "Other employment"
+      ),
+      levels = c("Full-time student", "Other employment")
+    )
+  )
+
+ai_socio_reg_dta |> glimpse()
+
+ai_socio_reg_dta |>
+  summary()
+
+## multiple linear regression: ai use sum score ~ sociodemographic variables
+ai_use_lm <- lm(
+  ai_use_sum ~ age + sex + year_level_bin + employment_bin +
+    working_experience + weekly_allowance + internet_monthly_budget,
+  data = ai_socio_reg_dta
+)
+
+summary(ai_use_lm)
+confint(ai_use_lm)
+car::vif(ai_use_lm)
+
+
+
+
